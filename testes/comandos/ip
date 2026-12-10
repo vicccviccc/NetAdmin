@@ -1,0 +1,19 @@
+#!/bin/sh
+# Saídas simuladas para testar a interpretação sem modificar a rede real.
+case "$*" in
+    '-o link show')
+        cat <<'DADOS'
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 state UNKNOWN \ link/loopback 00:00:00:00:00:00
+2: enp0s3: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 state UP \ link/ether 08:00:27:12:34:56
+3: enp0s8: <BROADCAST,MULTICAST,LOWER_UP> mtu 1500 state DOWN \ link/ether 08:00:27:65:43:21
+4: enp0s9: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 state UP \ link/ether 08:00:27:ab:cd:ef
+DADOS
+        ;;
+    '-o -4 address show dev enp0s3') echo '2: enp0s3 inet 192.168.1.20/24 scope global enp0s3' ;;
+    '-o -6 address show dev enp0s9') echo '4: enp0s9 inet6 fe80::a00:27ff:feab:cdef/64 scope link' ;;
+    '-o -4 address show dev enp0s8'|'-o -4 address show dev enp0s9'|'-o -6 address show dev enp0s3'|'-o -6 address show dev enp0s8') : ;;
+    'route show')
+        if test "${NETADMIN_ROTA:-}" = sim; then echo 'default via 192.168.1.1 dev enp0s3'; fi
+        echo '192.168.1.0/24 dev enp0s3 proto kernel scope link' ;;
+    *) exit 1 ;;
+esac
