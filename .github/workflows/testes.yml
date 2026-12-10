@@ -1,0 +1,14 @@
+name: Testes do NetAdmin
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verificar sintaxe e resultados
+        run: sh testes/testar.sh
